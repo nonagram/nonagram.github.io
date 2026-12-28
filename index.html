@@ -27,7 +27,7 @@
 	</head>
 	<body>
 <h1>non<span>a</span>gram</h1>
-<p>a small daily nonogram generator that 2 very good programmers made. have fun!</p>
+<p>a nonogram generator thats very good and fun</p>
 <div id="board"></div>
 <p id="hi"></p>
 		<script>
@@ -63,9 +63,7 @@
     for(let y = 0; y < size; y++){
       guess[x][y] = 0
     	board[x][y] = document.createElement("button")
-      board[x][y].style.position = "absolute"
-      board[x][y].style.top = offsetY + (y * 50) + "px"
-      board[x][y].style.left = offsetX + (x * 50) + "px"
+
       board[x][y].style.width = "50px"
       board[x][y].style.height = "50px"
       board[x][y].onclick = function () {
