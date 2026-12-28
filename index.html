@@ -40,4 +40,86 @@
 <span class="bigness">non</span><span class="bigness2">a</span><span class="bigness">gram</span>
 a small daily nonogram generator that 2 very good programmers made. have fun!
 		</pre>
+		<script>
+  let board = []
+  let guess = []
+  
+  // style variables
+	let size = 9 
+  let offsetX = 100
+  let offsetY = 100
+  let bgcolordiv = "#607ba6"
+  let bordercolor = "#b6c2d6"
+  let bordersize = "2"
+  
+  
+  // noise gen
+  let noise = []
+  for(let x = 0; x < size; x++){
+    noise[x] = []
+    for(let y = 0; y < size; y++){
+      if(Math.random() < 1){
+  			noise[x][y] = "off"
+ 			}else{
+    		noise[x][y] = "on"
+  		}
+    }
+	}
+  
+  // creating the board
+	for(let x = 0; x < size; x++){
+    board[x] = []
+    guess[x] = []
+    for(let y = 0; y < size; y++){
+      guess[x][y] = 0
+    	board[x][y] = document.createElement("button")
+      board[x][y].style.position = "absolute"
+      board[x][y].style.top = offsetY + (y * 50) + "px"
+      board[x][y].style.left = offsetX + (x * 50) + "px"
+      board[x][y].style.width = "50px"
+      board[x][y].style.height = "50px"
+      board[x][y].onclick = function () {
+    		colorchange(x, y, "#40526d");
+			};
+      board[x][y].oncontextmenu = function() {
+        colorchange(x, y, "#cd2220");
+			}
+      board[x][y].style.backgroundColor = bgcolordiv
+      board[x][y].style.border = bordersize + "px solid "+ bordercolor
+      document.body.appendChild(board[x][y])
+  	}
+  }
+  
+  
+  // changes color
+  function colorchange(x, y, a){
+    if (board[x][y].style.backgroundColor == "rgb(96, 123, 166)") {
+    	board[x][y].style.backgroundColor = a;
+  		guess[x][y] = 1
+  	}else{
+      board[x][y].style.backgroundColor = bgcolordiv
+      guess[x][y] = 0
+    }
+  check()
+  }
+  
+  
+  // check if you won
+  function check(){
+    for(let x = 0; x < size; x++){
+    	for(let y = 0; y < size; y++){
+        if(guess[x][y] == noise[x][y]){
+          win()
+        }
+      }
+    }
+  }
+  function win(){
+    document.getElementById("hi").innerHTML = "win"
+  }
+  check()
+document.addEventListener('contextmenu', (event) => {
+	event.preventDefault();
+});
+</script>
 	</body>
