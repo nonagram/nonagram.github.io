@@ -5,41 +5,30 @@
 	<link rel="icon" href="favicon_.png">
 	<style>
     	body {
-	        background: #607ba6;
-	        color: #b6c2d6;
-	        font-family: 'JetBrains Mono', monospace;
-	        font-size: 18px;
-	        max-width: 80ch;
-	        margin: 0 auto;
-	        padding: 60px 120px;
+		  background: #607ba6;
+		  color: #b6c2d6;
+		  font-family: 'JetBrains Mono', monospace;
+		  font-size: 18px;
+		  max-width: 60ch;
+		  margin: 0 auto;
+		  padding: 40px 20px;
+		  text-align: center;
 		}
-	    @font-face {
-	        font-family: 'JetBrains Mono';
-	        src: url('jetbrains.ttf') format('truetype');
-	        font-weight: 100 800;
-      	}
-		pre {
-		    white-space: pre-line;
-		    font-family: inherit;
-		    font-size: inherit;
+		h1 { font-size: 50px; font-weight: 400; margin: 0; }
+		h1 span, p { color: #fff; }
+		#board {
+		  display: grid;
+		  grid-template-rows: repeat(9, 50px);
+		  grid-auto-columns: 50px;
+		  grid-auto-flow: column;
+		  justify-content: center;
 		}
-		.bigness {
-        	font-size: 50px;
-      	}
-		.bigness2 {
-        	font-size: 50px;
-			color: #ffffff;
-      	}
-		::selection {
-	        background: #b6c2d6;
-	        color: #607ba6;
-     		}
 	</style>
 	<body>
-		<pre>
-<span class="bigness">non</span><span class="bigness2">a</span><span class="bigness">gram</span>
-a small daily nonogram generator that 2 very good programmers made. have fun!
-		</pre>
+<h1>non<span>a</span>gram</h1>
+<p>a small daily nonogram generator that 2 very good programmers made. have fun!</p>
+<div id="board"></div>
+<p id="hi"></p>
 		<script>
   let board = []
   let guess = []
