@@ -57,27 +57,24 @@
 	}
   
   // creating the board
-	for(let x = 0; x < size; x++){
+  for(let x = 0; x < size; x++){
     board[x] = []
     guess[x] = []
     for(let y = 0; y < size; y++){
       guess[x][y] = 0
       board[x][y] = document.createElement("button")
-	  board[x][y].style.position = "absolute"
-      board[x][y].style.top = offsetY + (y * 50) + "px"
-      board[x][y].style.left = offsetX + (x * 50) + "px"
       board[x][y].style.width = "50px"
       board[x][y].style.height = "50px"
       board[x][y].onclick = function () {
-    		colorchange(x, y, "#40526d");
-			};
+        colorchange(x, y, "#40526d");
+      };
       board[x][y].oncontextmenu = function() {
         colorchange(x, y, "#cd2220");
-			}
+      }
       board[x][y].style.backgroundColor = bgcolordiv
-      board[x][y].style.border = bordersize + "px solid "+ bordercolor
-      document.body.appendChild(board[x][y])
-  	}
+      board[x][y].style.border = bordersize + "px solid " + bordercolor
+      document.getElementById("board").appendChild(board[x][y])
+    }
   }
   
   
