@@ -11,19 +11,26 @@
         color: #b6c2d6;
         font-family: 'JetBrains Mono', monospace;
         font-size: 18px;
-        max-width: 750px;
-        margin: 0 auto;
-        padding: 40px 20px;
         text-align: center;
+        margin: 0;
+        /* equal space above and below keeps the board in the middle */
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        grid-template-columns: 100%;
+        grid-template-rows: 1fr auto 1fr;
       }
-      h1 { font-size: 50px; font-weight: 400; margin: 0; }
+      header { align-self: end; }
+      h1 { font-size: 36px; font-weight: 400; margin: 0; }
+      header p { margin: 4px 10px; }
       h1 span, p { color: #fff; }
       #board {
-        /* 5 spaces for hints + 9 for the puzzle */
-        --cell: min(50px, calc((100vw - 40px) / 14));
+        /* 9 puzzle squares with 5 narrower hint spaces on every side */
+        --cell: max(17px, min(60px, calc((100vw - 20px) / 15), calc((50vh - 110px) / 7.9)));
+        --hint: calc(var(--cell) * 0.6);
         display: grid;
-        grid-template-columns: repeat(14, var(--cell));
-        grid-template-rows: repeat(14, var(--cell));
+        grid-template-columns: repeat(5, var(--hint)) repeat(9, var(--cell)) repeat(5, var(--hint));
+        grid-template-rows: repeat(5, var(--hint)) repeat(9, var(--cell)) repeat(5, var(--hint));
         justify-content: center;
       }
       #board button { padding: 0; cursor: pointer; }
@@ -37,8 +44,10 @@
     </style>
   </head>
   <body>
-    <h1>non<span>a</span>gram</h1>
-    <p>a nonogram generator thats very good and fun</p>
+    <header>
+      <h1>non<span>a</span>gram</h1>
+      <p>a nonogram generator thats very good and fun</p>
+    </header>
     <div id="board"></div>
     <p id="hi"></p>
 
@@ -153,6 +162,7 @@
 
       function win() {
         document.getElementById("hi").textContent = "win"
+        document.body.style.backgroundColor = "#3f7d58"
       }
 
       check()
