@@ -1,113 +1,165 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>nonogram generator!</title>
-	<link rel="icon" href="favicon_.png">
-	<style>
-    	body {
-		  background: #607ba6;
-		  color: #b6c2d6;
-		  font-family: 'JetBrains Mono', monospace;
-		  font-size: 18px;
-		  max-width: 60ch;
-		  margin: 0 auto;
-		  padding: 40px 20px;
-		  text-align: center;
-		}
-		h1 { font-size: 50px; font-weight: 400; margin: 0; }
-		h1 span, p { color: #fff; }
-		#board {
-		  display: grid;
-		  grid-template-rows: repeat(9, 50px);
-		  grid-auto-columns: 50px;
-		  grid-auto-flow: column;
-		  justify-content: center;
-		}
-	</style>
-	</head>
-	<body>
-<h1>non<span>a</span>gram</h1>
-<p>a nonogram generator thats very good and fun</p>
-<div id="board"></div>
-<p id="hi"></p>
-		<script>
-  let board = []
-  let guess = []
-  
-  // style variables
-	let size = 9 
-  let offsetX = 100
-  let offsetY = 100
-  let bgcolordiv = "#607ba6"
-  let bordercolor = "#b6c2d6"
-  let bordersize = "2"
-  
-  
-  // noise gen
-  let noise = []
-  for(let x = 0; x < size; x++){
-    noise[x] = []
-    for(let y = 0; y < size; y++){
-      if(Math.random() < 1){
-  			noise[x][y] = "off"
- 			}else{
-    		noise[x][y] = "on"
-  		}
-    }
-	}
-  
-  // creating the board
-  for(let x = 0; x < size; x++){
-    board[x] = []
-    guess[x] = []
-    for(let y = 0; y < size; y++){
-      guess[x][y] = 0
-      board[x][y] = document.createElement("button")
-      board[x][y].style.width = "50px"
-      board[x][y].style.height = "50px"
-      board[x][y].onclick = function () {
-        colorchange(x, y, "#40526d");
-      };
-      board[x][y].oncontextmenu = function() {
-        colorchange(x, y, "#cd2220");
+    <link rel="icon" href="favicon_.png">
+    <style>
+      body {
+        background: #607ba6;
+        color: #b6c2d6;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 18px;
+        max-width: 750px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        text-align: center;
       }
-      board[x][y].style.backgroundColor = bgcolordiv
-      board[x][y].style.border = bordersize + "px solid " + bordercolor
-      document.getElementById("board").appendChild(board[x][y])
-    }
-  }
-  
-  
-  // changes color
-  function colorchange(x, y, a){
-    if (board[x][y].style.backgroundColor == "rgb(96, 123, 166)") {
-    	board[x][y].style.backgroundColor = a;
-  		guess[x][y] = 1
-  	}else{
-      board[x][y].style.backgroundColor = bgcolordiv
-      guess[x][y] = 0
-    }
-  check()
-  }
-  
-  
-  // check if you won
-  function check(){
-    for(let x = 0; x < size; x++){
-    	for(let y = 0; y < size; y++){
-        if(guess[x][y] == noise[x][y]){
+      h1 { font-size: 50px; font-weight: 400; margin: 0; }
+      h1 span, p { color: #fff; }
+      #board {
+        /* 5 spaces for hints + 9 for the puzzle */
+        --cell: min(50px, calc((100vw - 40px) / 14));
+        display: grid;
+        grid-template-columns: repeat(14, var(--cell));
+        grid-template-rows: repeat(14, var(--cell));
+        justify-content: center;
+      }
+      #board button { padding: 0; cursor: pointer; }
+      .hint {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: calc(var(--cell) * 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>non<span>a</span>gram</h1>
+    <p>a nonogram generator thats very good and fun</p>
+    <div id="board"></div>
+    <p id="hi"></p>
+
+    <script>
+      let board = []
+      let guess = []
+
+      // style variables
+      let size = 9
+      let maxHints = Math.ceil(size / 2)
+      let bgcolordiv = "#607ba6"
+      let bordercolor = "#b6c2d6"
+      let bordersize = "2"
+
+      // noise gen
+      let noise = []
+      for (let x = 0; x < size; x++) {
+        noise[x] = []
+        for (let y = 0; y < size; y++) {
+          noise[x][y] = Math.random() < 0.5 ? "off" : "on"
+        }
+      }
+
+      // put something in a spot on the grid
+      function place(element, column, row) {
+        element.style.gridColumn = column
+        element.style.gridRow = row
+        document.getElementById("board").appendChild(element)
+      }
+
+      // creating the board
+      for (let x = 0; x < size; x++) {
+        board[x] = []
+        guess[x] = []
+        for (let y = 0; y < size; y++) {
+          guess[x][y] = "off"
+          board[x][y] = document.createElement("button")
+          board[x][y].onclick = function () {
+            colorchange(x, y, "#40526d")
+          }
+          board[x][y].oncontextmenu = function () {
+            colorchange(x, y, "#cd2220")
+          }
+          board[x][y].style.backgroundColor = bgcolordiv
+          board[x][y].style.border = bordersize + "px solid " + bordercolor
+          place(board[x][y], maxHints + x + 1, maxHints + y + 1)
+        }
+      }
+
+      // hint gen: count the runs of "on" squares in a line
+      function runs(line) {
+        let found = []
+        let count = 0
+        for (let square of line) {
+          if (square == "on") {
+            count++
+          } else if (count > 0) {
+            found.push(count)
+            count = 0
+          }
+        }
+        if (count > 0) found.push(count)
+        return found
+      }
+
+      function hint(number, column, row) {
+        let element = document.createElement("div")
+        element.className = "hint"
+        element.textContent = number
+        place(element, column, row)
+      }
+
+      for (let i = 0; i < size; i++) {
+        // above each column
+        let column = runs(noise[i])
+        column.forEach((number, n) => {
+          hint(number, maxHints + i + 1, maxHints - column.length + n + 1)
+        })
+        // left of each row
+        let row = runs(noise.map(col => col[i]))
+        row.forEach((number, n) => {
+          hint(number, maxHints - row.length + n + 1, maxHints + i + 1)
+        })
+      }
+
+      // changes color
+      function colorchange(x, y, a) {
+        if (board[x][y].style.backgroundColor == "rgb(96, 123, 166)") {
+          board[x][y].style.backgroundColor = a
+          guess[x][y] = a == "#40526d" ? "on" : "off"
+        } else {
+          board[x][y].style.backgroundColor = bgcolordiv
+          guess[x][y] = "off"
+        }
+        check()
+      }
+
+      // check if you won
+      function check() {
+        let corrects = 0
+        for (let x = 0; x < size; x++) {
+          for (let y = 0; y < size; y++) {
+            if (guess[x][y] == noise[x][y]) {
+              corrects++
+            }
+          }
+        }
+        if (corrects == size * size) {
           win()
         }
       }
-    }
-  }
-  function win(){
-    document.getElementById("hi").innerHTML = "win"
-  }
-  check()
-document.addEventListener('contextmenu', (event) => {
-	event.preventDefault();
-});
-</script>
-	</body>
+
+      function win() {
+        document.getElementById("hi").textContent = "win"
+      }
+
+      check()
+
+      document.addEventListener('contextmenu', (event) => {
+        event.preventDefault()
+      })
+    </script>
+  </body>
 </html>
