@@ -152,19 +152,14 @@
         check()
       }
 
-      // check if you won
+      // check if you won: every row and column has to match its hints
       function check() {
-        let corrects = 0
-        for (let x = 0; x < size; x++) {
-          for (let y = 0; y < size; y++) {
-            if (guess[x][y] == noise[x][y]) {
-              corrects++
-            }
-          }
+        for (let i = 0; i < size; i++) {
+          let columnOk = String(runs(guess[i])) == String(runs(noise[i]))
+          let rowOk = String(runs(guess.map(col => col[i]))) == String(runs(noise.map(col => col[i])))
+          if (!columnOk || !rowOk) return
         }
-        if (corrects == size * size) {
-          win()
-        }
+        win()
       }
 
       function win() {
