@@ -25,12 +25,12 @@
       header p { margin: 4px 10px; }
       h1 span, p { color: #fff; }
       #board {
-        /* 9 puzzle squares with 5 narrower hint spaces on every side */
-        --cell: max(17px, min(60px, calc((100vw - 20px) / 15), calc((50vh - 110px) / 7.9)));
+        /* --size, --hints, --wide and --tall are set by the script */
+        --cell: max(17px, min(60px, calc((100vw - 20px) / var(--wide)), calc((50vh - 110px) / var(--tall))));
         --hint: calc(var(--cell) * 0.6);
         display: grid;
-        grid-template-columns: repeat(5, var(--hint)) repeat(9, var(--cell)) repeat(5, var(--hint));
-        grid-template-rows: repeat(5, var(--hint)) repeat(9, var(--cell)) repeat(5, var(--hint));
+        grid-template-columns: repeat(var(--hints), var(--hint)) repeat(var(--size), var(--cell)) repeat(var(--hints), var(--hint));
+        grid-template-rows: repeat(var(--hints), var(--hint)) repeat(var(--size), var(--cell)) repeat(var(--hints), var(--hint));
         justify-content: center;
       }
       #board button { padding: 0; cursor: pointer; }
@@ -56,11 +56,18 @@
       let guess = []
 
       // style variables
-      let size = 7
+      let size = 3
       let maxHints = Math.ceil(size / 2)
       let bgcolordiv = "#607ba6"
       let bordercolor = "#b6c2d6"
       let bordersize = "2"
+
+      // tell the CSS how big the grid is
+      let boardStyle = document.getElementById("board").style
+      boardStyle.setProperty("--size", size)
+      boardStyle.setProperty("--hints", maxHints)
+      boardStyle.setProperty("--wide", size + maxHints * 1.2)
+      boardStyle.setProperty("--tall", size / 2 + maxHints * 0.6 + 0.4)
 
       // noise gen
       let noise = []
