@@ -190,6 +190,21 @@
       function win() {
         document.getElementById("hi").textContent = "win"
         document.body.style.backgroundColor = "#3f7d58"
+
+        // hide the reds
+        for (let x = 0; x < size; x++) {
+          for (let y = 0; y < size; y++) {
+            if (guess[x][y] == "off") {
+              board[x][y].style.backgroundColor = bgcolordiv
+            }
+          }
+        }
+
+        // turn all the hints white
+        document.querySelectorAll(".hint").forEach(element => element.style.color = "#fff")
+
+        // lock the board
+        document.getElementById("board").inert = true
       }
 
       check()
