@@ -53,7 +53,7 @@
     <div id="board"></div>
       <form>
         <button type="button" onclick="location.reload()">new puzzle</button>
-        <label>size <input name="size" type="number" min="2" max="15" required></label>
+        <label>size <input name="size" type="number" min="2" max="14" required></label>
         <button>go</button>
       </form>
     
@@ -64,7 +64,8 @@
 
       // style variables
       let asked = parseInt(new URLSearchParams(location.search).get("size"))
-      let size = asked >= 2 && asked <= 15 ? asked : 9
+      let size = asked >= 2 && asked <= 14 ? asked : 9
+      document.querySelector('input[name="size"]').value = size
       let maxHints = Math.ceil(size / 2)
       let bgcolordiv = "#607ba6"
       let bordercolor = "#b6c2d6"
