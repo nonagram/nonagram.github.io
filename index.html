@@ -101,8 +101,15 @@
         for (let y = 0; y < size; y++) {
           guess[x][y] = "off"
           board[x][y] = document.createElement("button")
-          board[x][y].onclick = function () {
-            colorchange(x, y, "#40526d")
+          board[x][y].onclick = function (event) {
+            if (event.detail != 2) {
+              colorchange(x, y, "#40526d")
+            } else if (guess[x][y] == "on") {
+              // second click of a double click on a cell that started off: make it red
+              board[x][y].style.backgroundColor = "#cd2220"
+              guess[x][y] = "off"
+              check()
+            }
           }
           board[x][y].oncontextmenu = function () {
             colorchange(x, y, "#cd2220")
