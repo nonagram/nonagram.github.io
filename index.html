@@ -1,11 +1,177 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=/9/">
-  <title>Redirecting…</title>
-</head>
-<body>
-  <p><a href="/9/">Continue to /9/</a></p>
-</body>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>nonogram generator!</title>
+    <link rel="icon" href="favicon_.png">
+    <style>
+      body {
+        background: #607ba6;
+        color: #b6c2d6;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 18px;
+        text-align: center;
+        margin: 0;
+
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        grid-template-columns: 100%;
+        grid-template-rows: 1fr auto 1fr;
+      }
+      header { align-self: end; }
+      h1 { font-size: 36px; font-weight: 400; margin: 0; }
+      header p { margin: 4px 10px; }
+      h1 span, p { color: #fff; }
+      #board {
+
+        --cell: max(17px, min(60px, calc((100vw - 20px) / var(--wide)), calc((50vh - 110px) / var(--tall))));
+        --hint: calc(var(--cell) * 0.6);
+        display: grid;
+        grid-template-columns: repeat(var(--hints), var(--hint)) repeat(var(--size), var(--cell)) repeat(var(--hints), var(--hint));
+        grid-template-rows: repeat(var(--hints), var(--hint)) repeat(var(--size), var(--cell)) repeat(var(--hints), var(--hint));
+        justify-content: center;
+      }
+      #board button { padding: 0; cursor: pointer; }
+      .hint {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: calc(var(--cell) * 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>non<span>a</span>gram</h1>
+      <p>a nonogram generator thats very good and fun</p>
+    </header>
+    <div id="board"></div>
+    <p id="hi"></p>
+
+    <script>
+      let board = []
+      let guess = []
+
+      // style variables
+      let size = 9
+      let maxHints = Math.ceil(size / 2)
+      let bgcolordiv = "#607ba6"
+      let bordercolor = "#b6c2d6"
+      let bordersize = "2"
+
+      // tell the CSS how big the grid is
+      let boardStyle = document.getElementById("board").style
+      boardStyle.setProperty("--size", size)
+      boardStyle.setProperty("--hints", maxHints)
+      boardStyle.setProperty("--wide", size + maxHints * 1.2)
+      boardStyle.setProperty("--tall", size / 2 + maxHints * 0.6 + 0.4)
+
+      // noise gen
+      let noise = []
+      for (let x = 0; x < size; x++) {
+        noise[x] = []
+        for (let y = 0; y < size; y++) {
+          noise[x][y] = Math.random() < 0.5 ? "off" : "on"
+        }
+      }
+
+      // put something in a spot on the grid
+      function place(element, column, row) {
+        element.style.gridColumn = column
+        element.style.gridRow = row
+        document.getElementById("board").appendChild(element)
+      }
+
+      // creating the board
+      for (let x = 0; x < size; x++) {
+        board[x] = []
+        guess[x] = []
+        for (let y = 0; y < size; y++) {
+          guess[x][y] = "off"
+          board[x][y] = document.createElement("button")
+          board[x][y].onclick = function () {
+            colorchange(x, y, "#40526d")
+          }
+          board[x][y].oncontextmenu = function () {
+            colorchange(x, y, "#cd2220")
+          }
+          board[x][y].style.backgroundColor = bgcolordiv
+          board[x][y].style.border = bordersize + "px solid " + bordercolor
+          place(board[x][y], maxHints + x + 1, maxHints + y + 1)
+        }
+      }
+
+      // hint gen: count the runs of "on" squares in a line
+      function runs(line) {
+        let found = []
+        let count = 0
+        for (let square of line) {
+          if (square == "on") {
+            count++
+          } else if (count > 0) {
+            found.push(count)
+            count = 0
+          }
+        }
+        if (count > 0) found.push(count)
+        return found
+      }
+
+      function hint(number, column, row) {
+        let element = document.createElement("div")
+        element.className = "hint"
+        element.textContent = number
+        place(element, column, row)
+      }
+
+      for (let i = 0; i < size; i++) {
+        // above each column
+        let column = runs(noise[i])
+        column.forEach((number, n) => {
+          hint(number, maxHints + i + 1, maxHints - column.length + n + 1)
+        })
+        // left of each row
+        let row = runs(noise.map(col => col[i]))
+        row.forEach((number, n) => {
+          hint(number, maxHints - row.length + n + 1, maxHints + i + 1)
+        })
+      }
+
+      // changes color
+      function colorchange(x, y, a) {
+        if (board[x][y].style.backgroundColor == "rgb(96, 123, 166)") {
+          board[x][y].style.backgroundColor = a
+          guess[x][y] = a == "#40526d" ? "on" : "off"
+        } else {
+          board[x][y].style.backgroundColor = bgcolordiv
+          guess[x][y] = "off"
+        }
+        check()
+      }
+
+      // check if you won: every row and column has to match its hints
+      function check() {
+        for (let i = 0; i < size; i++) {
+          let columnOk = String(runs(guess[i])) == String(runs(noise[i]))
+          let rowOk = String(runs(guess.map(col => col[i]))) == String(runs(noise.map(col => col[i])))
+          if (!columnOk || !rowOk) return
+        }
+        win()
+      }
+
+      function win() {
+        document.getElementById("hi").textContent = "win"
+        document.body.style.backgroundColor = "#3f7d58"
+      }
+
+      check()
+
+      document.addEventListener('contextmenu', (event) => {
+        event.preventDefault()
+      })
+    </script>
+  </body>
 </html>
