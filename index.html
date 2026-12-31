@@ -40,6 +40,9 @@
         color: #fff;
         font-size: calc(var(--cell) * 0.4);
       }
+      form { margin: 8px; color: #fff; }
+      input, form button { font: inherit; }
+      input { width: 4em; }
     </style>
   </head>
   <body>
@@ -49,7 +52,10 @@
     </header>
     <div id="board"></div>
     <p id="hi"></p>
-
+    <form>
+      <label>size <input name="size" type="number" min="2" max="30" required></label>
+      <button>go</button>
+    </form>
     <script>
       let board = []
       let guess = []
