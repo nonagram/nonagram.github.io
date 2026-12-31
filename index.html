@@ -25,12 +25,12 @@
       h1 span, p { color: #fff; }
       #board {
 
-        --cell: max(17px, min(60px, calc((100vw - 20px) / var(--wide)), calc((50vh - 110px) / var(--tall))));
-        --hint: calc(var(--cell) * 0.6);
+        --cell: max(24px, min(60px, calc((100vw - 20px) / var(--wide)), calc((50vh - 110px) / var(--tall))));
+        --hint: max(18px, calc(var(--cell) * 0.6));
         display: grid;
         grid-template-columns: repeat(var(--hints), var(--hint)) repeat(var(--size), var(--cell)) repeat(var(--hints), var(--hint));
         grid-template-rows: repeat(var(--hints), var(--hint)) repeat(var(--size), var(--cell)) repeat(var(--hints), var(--hint));
-        justify-content: center;
+        justify-content: safe center;
       }
       #board button { padding: 0; cursor: pointer; touch-action: manipulation; }
       .hint {
@@ -38,7 +38,7 @@
         align-items: center;
         justify-content: center;
         color: #fff;
-        font-size: calc(var(--cell) * 0.4);
+        font-size: max(14px, calc(var(--cell) * 0.45));
       }
       form { margin: 8px; color: #fff; }
       input, form button { font: inherit; }
