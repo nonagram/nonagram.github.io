@@ -48,14 +48,15 @@
   <body>
     <header>
       <h1>non<span>a</span>gram</h1>
-      <p>a nonogram generator thats very good and fun</p>
+      <p>a nonogram generator made by two (amazing) programmers</p>
+      <form>
+        <label>size <input name="size" type="number" min="2" max="30" required></label>
+        <button>go</button>
+      </form>
     </header>
     <div id="board"></div>
     <p id="hi"></p>
-    <form>
-      <label>size <input name="size" type="number" min="2" max="30" required></label>
-      <button>go</button>
-    </form>
+    
     <script>
       let board = []
       let guess = []
