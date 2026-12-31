@@ -32,7 +32,7 @@
         grid-template-rows: repeat(var(--hints), var(--hint)) repeat(var(--size), var(--cell)) repeat(var(--hints), var(--hint));
         justify-content: center;
       }
-      #board button { padding: 0; cursor: pointer; }
+      #board button { padding: 0; cursor: pointer; touch-action: manipulation; }
       .hint {
         display: flex;
         align-items: center;
@@ -141,19 +141,20 @@
         element.className = "hint"
         element.textContent = number
         place(element, column, row)
+        return element
       }
 
+      let columnHints = []
+      let rowHints = []
       for (let i = 0; i < size; i++) {
         // above each column
         let column = runs(noise[i])
-        column.forEach((number, n) => {
-          hint(number, maxHints + i + 1, maxHints - column.length + n + 1)
-        })
+        columnHints[i] = column.map((number, n) =>
+          hint(number, maxHints + i + 1, maxHints - column.length + n + 1))
         // left of each row
         let row = runs(noise.map(col => col[i]))
-        row.forEach((number, n) => {
-          hint(number, maxHints - row.length + n + 1, maxHints + i + 1)
-        })
+        rowHints[i] = row.map((number, n) =>
+          hint(number, maxHints - row.length + n + 1, maxHints + i + 1))
       }
 
       // changes color
@@ -168,14 +169,17 @@
         check()
       }
 
-      // check if you won: every row and column has to match its hints
+      // grey out finished lines, and win when they're all finished
       function check() {
+        let solved = true
         for (let i = 0; i < size; i++) {
           let columnOk = String(runs(guess[i])) == String(runs(noise[i]))
           let rowOk = String(runs(guess.map(col => col[i]))) == String(runs(noise.map(col => col[i])))
-          if (!columnOk || !rowOk) return
+          columnHints[i].forEach(element => element.style.color = columnOk ? "#b6c2d6" : "#fff")
+          rowHints[i].forEach(element => element.style.color = rowOk ? "#b6c2d6" : "#fff")
+          if (!columnOk || !rowOk) solved = false
         }
-        win()
+        if (solved) win()
       }
 
       function win() {
