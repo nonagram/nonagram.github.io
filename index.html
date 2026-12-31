@@ -56,7 +56,8 @@
       let guess = []
 
       // style variables
-      let size = 9
+      let asked = parseInt(new URLSearchParams(location.search).get("size"))
+      let size = asked >= 3 && asked <= 15 ? asked : 9
       let maxHints = Math.ceil(size / 2)
       let bgcolordiv = "#607ba6"
       let bordercolor = "#b6c2d6"
