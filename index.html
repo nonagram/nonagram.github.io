@@ -49,12 +49,14 @@
     <header>
       <h1>non<span>a</span>gram</h1>
       <p>a nonogram generator made by two (amazing) programmers</p>
+
+    </header>
+    <div id="board"></div>
       <form>
         <label>size <input name="size" type="number" min="3" max="15" required></label>
         <button>go</button>
       </form>
-    </header>
-    <div id="board"></div>
+      <button type="button" onclick="location.reload()">new puzzle</button>
     <p id="hi"></p>
     
     <script>
